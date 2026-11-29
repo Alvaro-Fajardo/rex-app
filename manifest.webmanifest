@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Calculadora Balística REX",
+  "short_name": "REX",
+  "description": "Calculadora balística de precisión. Funciona sin conexión.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#101010",
+  "background_color": "#101010",
+  "lang": "es",
+  "categories": ["sports", "utilities", "productivity"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
