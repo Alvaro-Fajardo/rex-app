@@ -1561,6 +1561,54 @@ S.r0=String(Math.min(a,b));S.r1=String(b);S.rs=String(s);sync(null);save();rende
 loadLic();
 {const sp=$("sp-img");if(sp&&!(sp.getAttribute("src")||"").startsWith("data:")&&(sp.dataset.fb||(sp.complete&&sp.naturalWidth===0)))setPubAssets()}
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+/* REX OFFLINE: avisar cuando hay una versión nueva */
+(function(){try{
+if(!("serviceWorker" in navigator))return;
+const VER="rex-offline-v1";           // debe coincidir con VERSION en sw.js
+const KEY="rex:ver";
+let bar=null;
+function aviso(texto,accion){
+  if(!bar){
+    bar=document.createElement("div");
+    bar.style.cssText="position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:80;background:#101010;color:#ffb566;border:1px solid #ff8c1a;border-radius:10px;padding:10px 12px;font:600 13px/1.35 system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 18px rgba(0,0,0,.5)";
+    document.body.appendChild(bar);
+  }
+  bar.innerHTML='<span>'+texto+'</span>';
+  const b=document.createElement("button");
+  b.textContent=accion;
+  b.style.cssText="flex:0 0 auto;background:#ff8c1a;color:#101010;border:0;border-radius:8px;padding:8px 12px;font:800 13px system-ui,sans-serif";
+  bar.appendChild(b);
+  return b;
+}
+function cerrar(){if(bar){bar.remove();bar=null}}
+const previo=localStorage.getItem(KEY);
+if(previo&&previo!==VER){
+  // la app cambió desde la última vez que se abrió
+  localStorage.setItem(KEY,VER);
+  aviso("REX se ha actualizado a una versión nueva.","Ver cambios").onclick=()=>{cerrar();try{go("hm")}catch(e){}};
+}else{
+  localStorage.setItem(KEY,VER);
+}
+navigator.serviceWorker.register("./sw.js").then(reg=>{
+  const mirar=()=>{if(reg.waiting){pedir()}};
+  mirar();
+  reg.addEventListener("updatefound",()=>{
+    const nw=reg.installing;
+    if(!nw)return;
+    nw.addEventListener("statechange",()=>{if(nw.state==="installed"&&navigator.serviceWorker.controller)pedir()});
+  });
+  function pedir(){
+    const b=aviso("Hay una versión nueva de REX lista.","Actualizar");
+    b.onclick=()=>{
+      b.textContent="Actualizando…";
+      try{reg.waiting&&reg.waiting.postMessage({type:"SKIP_WAITING"})}catch(e){}
+      setTimeout(()=>location.reload(),600);
+    };
+  }
+  // buscar actualizaciones al volver a la app
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+}).catch(()=>{});
+}catch(e){}})();
 /* REX OFFLINE: si no hay red, entrar directo a la app en vez de quedarse en la portada */
 (function(){try{
 const b=document.getElementById("en");
